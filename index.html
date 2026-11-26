@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danret — мессенджер, который летит</title>
+<meta name="description" content="Danret — мессенджер для Android и iPhone. Пиши, звони и делись моментами.">
+<meta name="theme-color" content="#05030f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f5be0'/%3E%3Cpath d='M14 34 50 14 38 50 31 36z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#05030f;--card:rgba(20,10,46,.55);--line:rgba(176,150,255,.2);--text:#f4f1ff;--muted:#a99fcc;--acc:#9b7bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+
+/* КОСМОС */
+.space{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(ellipse 70% 50% at 15% 10%,rgba(110,50,220,.38),transparent 70%),
+  radial-gradient(ellipse 60% 45% at 90% 35%,rgba(200,60,200,.22),transparent 70%),
+  radial-gradient(ellipse 80% 60% at 50% 105%,rgba(50,40,190,.4),transparent 70%),
+  radial-gradient(ellipse at 50% 50%,#0c0622,#04020c 75%)}
+#stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+header{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(5,3,15,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.3rem;letter-spacing:.02em}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#3b6bff,#2744d6);display:grid;place-items:center;box-shadow:0 0 24px rgba(80,110,255,.55)}
+.logo svg{width:21px;height:21px}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{color:var(--muted);transition:color .2s}
+nav a:hover{color:#fff}
+.burger{display:none;background:var(--card);border:1px solid var(--line);color:#fff;width:44px;height:44px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 32px;border-radius:999px;font-weight:600;font-size:1.05rem;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn.main{background:linear-gradient(120deg,#5a2bff,#a855f7,#5a2bff);background-size:200% 100%;animation:shine 5s linear infinite;box-shadow:0 10px 40px rgba(124,77,255,.5)}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 14px 54px rgba(168,85,247,.65)}
+.btn.out{border-color:var(--line);background:var(--card)}
+.btn.out:hover{border-color:var(--acc)}
+@keyframes shine{to{background-position:-200% 0}}
+
+/* hero: текст слева, планета справа */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;padding:80px 0 40px;min-height:82vh}
+.badge{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:.9rem}
+h1{font-size:clamp(2.8rem,7.5vw,5.6rem);line-height:1;letter-spacing:-.035em;margin:24px 0 22px;font-weight:800}
+h1 span{display:block;background:linear-gradient(90deg,#cdbcff,#8b5cf6 45%,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:500px;color:var(--muted);font-size:1.15rem;margin-bottom:34px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+
+.orbit{position:relative;aspect-ratio:1;max-width:460px;width:100%;justify-self:center}
+.planet{position:absolute;inset:18%;border-radius:50%;
+  background:radial-gradient(circle at 30% 28%,#c9a8ff,#7a3df0 38%,#2a0f6e 72%,#0e0530);
+  box-shadow:0 0 90px rgba(140,80,255,.55),inset -26px -20px 50px rgba(0,0,0,.6)}
+.ring{position:absolute;inset:5% -6%;border:2px solid rgba(200,170,255,.35);border-radius:50%;transform:rotate(-18deg) scaleY(.28);box-shadow:0 0 30px rgba(160,110,255,.3)}
+.sat{position:absolute;inset:0;animation:spin 14s linear infinite}
+.sat div{position:absolute;top:2%;left:50%;width:54px;height:54px;margin-left:-27px;border-radius:15px;background:linear-gradient(135deg,#3b6bff,#2744d6);display:grid;place-items:center;box-shadow:0 0 30px rgba(80,110,255,.8);animation:spin 14s linear infinite reverse}
+.sat svg{width:30px;height:30px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+section{padding:90px 0}
+h2{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.025em;line-height:1.1;margin-bottom:14px}
+.sub{color:var(--muted);max-width:540px;margin-bottom:44px;font-size:1.08rem}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.card{padding:28px;border-radius:26px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .25s}
+.card:hover{border-color:rgba(176,150,255,.55)}
+.card h3{font-size:1.2rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.97rem}
+.ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:16px;color:#d9ccff;background:linear-gradient(135deg,rgba(124,77,255,.45),rgba(217,70,239,.2));border:1px solid var(--line);box-shadow:0 0 22px rgba(124,77,255,.3)}.ic svg{width:26px;height:26px}
+.w3{grid-column:span 3}.w2{grid-column:span 2}.w4{grid-column:span 4}
+
+/* шаги */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{position:relative;padding:28px;border-left:2px solid var(--acc);background:linear-gradient(90deg,rgba(124,77,255,.14),transparent)}
+.step::before{counter-increment:s;content:counter(s);display:block;font-size:2.6rem;font-weight:800;color:var(--acc);line-height:1;margin-bottom:10px}
+.step h3{margin-bottom:6px}.step p{color:var(--muted)}
+
+/* платформы */
+.plat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.plat .card{display:flex;flex-direction:column;gap:6px}
+.plat .btn{margin-top:18px;padding:13px 22px;font-size:1rem;align-self:flex-start}
+.you{border-color:rgba(176,150,255,.65);background:linear-gradient(160deg,rgba(90,43,255,.35),rgba(20,10,46,.6))}
+.tag{align-self:flex-start;font-size:.75rem;padding:3px 12px;border-radius:999px;background:#6d3bff}
+
+details{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:20px 24px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--acc);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:12px}
+
+.final{text-align:center;padding:76px 24px;border-radius:38px;border:1px solid var(--line);background:radial-gradient(circle at 50% 0%,rgba(124,77,255,.45),rgba(12,6,30,.7) 70%)}
+.final p{color:var(--muted);margin:0 auto 28px;max-width:440px}
+footer{padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:.9rem;text-align:center;border-top:1px solid var(--line);margin-top:90px}
+
+@media(max-width:820px){
+  nav{position:absolute;top:100%;left:0;right:0;background:rgba(5,3,15,.97);border-bottom:1px solid var(--line);display:none;padding:10px 24px 18px}
+  nav.open{display:block}
+  nav ul{flex-direction:column;gap:4px}
+  nav a{display:block;padding:12px 0;font-size:1.15rem}
+  .burger{display:block}
+  .hero{grid-template-columns:1fr;padding-top:44px;min-height:0;text-align:left}
+  .orbit{max-width:320px;order:-1}
+  .bento .w3,.bento .w2,.bento .w4{grid-column:span 6}
+  .steps,.plat{grid-template-columns:1fr}
+  .btns .btn{width:100%}
+  section{padding:60px 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="space"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<header><div class="wrap bar">
+  <a class="brand" href="#top"><span class="logo"><svg viewBox="0 0 64 64"><path d="M6 33 58 8 42 58 31 38z" fill="#fff"/><path d="M31 38 58 8 22 30z" fill="#dfe4ff"/></svg></span>Danret</a>
+  <nav id="nav"><ul>
+    <li><a href="#inside">Что внутри</a></li>
+    <li><a href="#start">Как начать</a></li>
+    <li><a href="#download">Скачать</a></li>
+    <li><a href="#faq">Вопросы</a></li>
+  </ul></nav>
+  <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">☰</button>
+</div></header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <span class="badge">Danret 1.0.0 уже доступен</span>
+      <h1>Пиши.<span>Звони. Лети.</span></h1>
+      <p class="lead">Danret — мессенджер, в котором разговор начинается быстрее, чем ты успеешь договорить мысль. Для Android и iPhone.</p>
+      <div class="btns">
+        <a class="btn main" id="dl-main" href="Danret.apk" download="Danret.apk"><span id="dl-label">Скачать для Android</span></a>
+        <a class="btn out" href="https://daniilkalas-source.github.io/danret/" target="_blank" rel="noopener">Версия для iPhone</a>
+      </div>
+    </div>
+    <div class="orbit" aria-hidden="true">
+      <div class="ring"></div><div class="planet"></div>
+      <div class="sat"><div><svg viewBox="0 0 64 64"><path d="M6 33 58 8 42 58 31 38z" fill="#fff"/><path d="M31 38 58 8 22 30z" fill="#dfe4ff"/></svg></div></div>
+    </div>
+  </div>
+
+  <section id="inside"><div class="wrap">
+    <h2>Что внутри</h2>
+    <p class="sub">Всё, что нужно для живого общения, и ничего лишнего.</p>
+    <div class="bento">
+      <div class="card w4"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg></div><h3>Чаты на любой вкус</h3><p>Переписывайся с друзьями один на один или создай свою группу и зови туда всех.</p></div>
+      <div class="card w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div><h3>Звонки</h3><p>Позвони, когда писать долго.</p></div>
+      <div class="card w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.6 17.1a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg></div><h3>Фото и файлы</h3><p>Делись снимками и документами прямо в диалоге.</p></div>
+      <div class="card w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/></svg></div><h3>Тёмный стиль</h3><p>Фиолетовый космос вместо слепящего белого.</p></div>
+      <div class="card w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-7 0-13 4-13 11l-3 5M20 4c0 7-4 12-11 12M20 4 10 14M9 11h4"/></svg></div><h3>Лёгкий</h3><p>Установочный файл меньше 1 МБ.</p></div>
+    </div>
+  </div></section>
+
+  <section id="start"><div class="wrap">
+    <h2>Три шага до первого сообщения</h2>
+    <p class="sub">Никаких сложных настроек.</p>
+    <div class="steps">
+      <div class="step"><h3>Скачай</h3><p>Нажми кнопку для своего телефона.</p></div>
+      <div class="step"><h3>Установи</h3><p>Открой файл и подтверди установку.</p></div>
+      <div class="step"><h3>Напиши</h3><p>Найди друга и отправь первое сообщение.</p></div>
+    </div>
+  </div></section>
+
+  <section id="download"><div class="wrap">
+    <h2>Выбери свой борт</h2>
+    <p class="sub">Danret уже ждёт тебя на двух платформах и в браузере.</p>
+    <div class="plat">
+      <div class="card" id="card-android"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM6 9a6 6 0 0 1 12 0M8.5 3.5 10 6M15.5 3.5 14 6"/><circle cx="9.5" cy="7" r=".6"/><circle cx="14.5" cy="7" r=".6"/></svg></div><h3>Android</h3><p>Загрузка файла начнётся сразу после нажатия.</p><a class="btn main" href="Danret.apk" download="Danret.apk">Скачать APK</a></div>
+      <div class="card" id="card-ios"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-6-1-6 4 0 4 2 9 4.5 9 1 0 1-.6 1.5-.6s.5.6 1.5.6c2.5 0 4.5-5 4.5-9 0-5-4-6-6-4zM12 7c0-2 1-3.5 3-4"/></svg></div><h3>iPhone</h3><p>Открой в Safari и добавь на экран «Домой».</p><a class="btn main" href="https://daniilkalas-source.github.io/danret/" target="_blank" rel="noopener">Открыть для iPhone</a></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h3>Браузер</h3><p>Без установки, с любого устройства.</p><a class="btn main" href="https://daniilkalas-source.github.io/danret/" target="_blank" rel="noopener">Открыть в браузере</a></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap">
+    <h2>Вопросы и ответы</h2><p class="sub"> </p>
+    <details><summary>Как установить на Android?</summary><p>Скачай файл, открой его и разреши установку, если телефон попросит.</p></details>
+    <details><summary>Почему Android пишет про неизвестное приложение?</summary><p>Danret устанавливается с сайта, а не из магазина, поэтому система показывает такое предупреждение.</p></details>
+    <details><summary>Как пользоваться на iPhone?</summary><p>Открой веб-версию в Safari, нажми «Поделиться» и выбери «На экран Домой».</p></details>
+  </div></section>
+
+  <div class="wrap"><div class="final">
+    <h2>Взлетаем?</h2>
+    <p>Скачай Danret и отправь первое сообщение уже сегодня.</p>
+    <a class="btn main" href="Danret.apk" download="Danret.apk">Скачать для Android</a>
+  </div></div>
+</main>
+<footer><div class="wrap">© 2026 Danret</div></footer>
+
+<script>
+var b=document.getElementById('burger'),n=document.getElementById('nav');
+b.onclick=function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};
+n.onclick=function(e){if(e.target.tagName==='A')n.classList.remove('open')};
+var ua=navigator.userAgent,main=document.getElementById('dl-main'),lb=document.getElementById('dl-label');
+function mark(id){var c=document.getElementById(id);c.classList.add('you');c.insertAdjacentHTML('afterbegin','<span class="tag">Для твоего устройства</span>')}
+if(/iPhone|iPad|iPod/i.test(ua)){lb.textContent='Открыть для iPhone';main.href='https://daniilkalas-source.github.io/danret/';main.removeAttribute('download');main.target='_blank';mark('card-ios')}
+else if(/Android/i.test(ua)){mark('card-android')}
+
+// звёзды
+(function(){
+  var c=document.getElementById('stars'),x=c.getContext('2d'),W,H,S=[],sh=[],mx=0,my=0;
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    var cnt=Math.round(W*H/2600);S=[];for(var i=0;i<cnt;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,z:Math.random()*.9+.1,p:Math.random()*6.28,s:Math.random()*1.5+.4,h:Math.random()<.2?270:(Math.random()<.5?220:0)})}
+  size();addEventListener('resize',size);
+  addEventListener('pointermove',function(e){mx=e.clientX/W-.5;my=e.clientY/H-.5});
+  function draw(t){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<S.length;i++){var s=S[i],a=.35+.65*Math.abs(Math.sin(t/1000*s.s+s.p));
+      var px=s.x-mx*14*s.z,py=s.y-my*14*s.z;
+      x.fillStyle=s.h?'hsla('+s.h+',90%,82%,'+a+')':'rgba(255,255,255,'+a+')';
+      x.beginPath();x.arc(px,py,s.r,0,6.28);x.fill()}
+    if(!calm&&Math.random()<.006&&sh.length<2)sh.push({x:Math.random()*W,y:Math.random()*H*.5,l:0});
+    for(var j=sh.length-1;j>=0;j--){var m=sh[j];m.x+=9;m.y+=4.5;m.l++;
+      var g=x.createLinearGradient(m.x,m.y,m.x-110,m.y-55);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(160,120,255,0)');
+      x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x-110,m.y-55);x.stroke();
+      if(m.l>90)sh.splice(j,1)}
+    if(!calm)requestAnimationFrame(draw)}
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
